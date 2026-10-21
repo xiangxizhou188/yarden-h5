@@ -2,7 +2,7 @@
 
 ## 全局主题色
 
-- 与 Mobile 共用 `../src/theme/brand.ts`，只修改其中的 `primary` 即可更新主题及派生浅色。
+- 与 Mobile 共用 `../src/theme/brand.ts`，在其中的 `palette` 集中配置主色 `#A451F2`、按下态 `#8E3FDD`、浅背景 `#F4ECFF` 和浅背景主题文字 `#8F46E8`；其他色阶自动派生。
 - `src/main.tsx` 注册 `--brand-*` CSS 变量；页面使用变量，不硬编码主题颜色。
 - 开发和构建需保留当前工作区的相对目录结构。主题修改后，两端均需重新构建和发布。
 
