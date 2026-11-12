@@ -1,0 +1,37 @@
+.daily-report {
+  min-height: 100dvh;
+  max-width: 760px;
+  margin-inline: auto;
+  padding: 24px 16px 32px;
+  color: #1d1d1f;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  overflow-wrap: anywhere;
+}
+.daily-report header, .daily-report-section { display: grid; gap: 8px; }
+.daily-report :is(h1, h2, h3, p, ul) { margin: 0; }
+.daily-report h1 { font-size: 26px; line-height: 32px; font-weight: 600; }
+.daily-report h2 { font-size: 19px; line-height: 24px; font-weight: 600; }
+.daily-report h3 { font-size: 16px; line-height: 24px; font-weight: 600; }
+.daily-report :is(p, time, span, footer) { font-size: 13px; line-height: 20px; color: #626267; }
+.daily-report-card {
+  padding: 16px;
+  background: rgba(255,255,255,.78);
+  border: 1px solid rgba(0,0,0,.08);
+  border-radius: 16px;
+}
+.daily-report-overview { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.daily-report-overview div { display: grid; gap: 4px; }
+.daily-report-overview strong { font-size: 25px; line-height: 28px; font-weight: 600; }
+.daily-report :is(time, .daily-report-overview strong) { font-variant-numeric: tabular-nums; }
+.daily-report ul { padding: 0; list-style: none; }
+.daily-report li {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr);
+  gap: 8px;
+  padding-top: 8px;
+  margin-top: 8px;
+  border-top: 1px solid rgba(0,0,0,.08);
+}
+.daily-report li strong { font-size: 14px; line-height: 20px; font-weight: 600; }

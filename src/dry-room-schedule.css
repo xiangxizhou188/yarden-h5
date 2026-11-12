@@ -1,0 +1,37 @@
+.dry-share { min-height:100vh; padding:24px 16px; color:#1D1D1F; background:linear-gradient(180deg,#E9E9EA 0%,#F0F0F1 28%,#E7E7E9 52%,#ECECEE 76%,#DEDEE1 100%); }
+.dry-share>* { max-width:720px; margin-inline:auto; }
+.dry-share header { margin-bottom:18px; }
+.dry-share h1 { font-size:20px; line-height:28px; margin:0 0 8px; }
+.dry-share h2 { font-size:14px; line-height:20px; margin:0 0 8px; }
+.dry-share p { font-size:13px; line-height:18px; color:#6E6E73; margin:0; }
+.dry-card,.dry-segments-frame { position:relative; border:1px solid rgba(0,0,0,.08); background:rgba(255,255,255,.32); box-shadow:0 4px 10px rgba(0,0,0,.04); }
+.dry-card { padding:16px; border-radius:24px; margin-bottom:18px; font-size:14px; }
+.dry-card::before { content:''; position:absolute; inset:4px; border:1px solid rgba(255,255,255,.9); border-radius:20px; pointer-events:none; }
+.dry-segments-frame { border-radius:100px; padding:4px; margin-bottom:18px; }
+.dry-segments { position:relative; display:flex; border-radius:100px; background:rgba(255,255,255,.78); }
+.dry-segments button { position:relative; flex:1; min-width:0; min-height:44px; padding:8px; border:0; border-radius:100px; background:transparent; font-size:14px; line-height:20px; font-weight:600; color:#6E6E73; overflow-wrap:anywhere; }
+.dry-slider { position:absolute; inset:0 auto 0 0; border-radius:100px; background:var(--brand-primary); transition:transform 200ms ease; pointer-events:none; }
+.dry-segments button[aria-selected=true] { color:#fff; }
+.dry-table-scroll { overflow-x:auto; }
+.dry-share table { border-collapse:collapse; width:100%; min-width:384px; table-layout:fixed; font-size:13px; line-height:18px; }
+.dry-share th,.dry-share td { width:16.6667%; padding:8px 8px 8px 0; text-align:left; border-bottom:1px solid rgba(0,0,0,.06); white-space:nowrap; }
+.dry-share th { color:#6E6E73; font-weight:600; }
+.dry-share small { display:block; font-size:13px; line-height:18px; color:#6E6E73; white-space:normal; }
+@media(prefers-reduced-motion:reduce) { .dry-slider { transition:none; } }
+
+.dry-share th:last-child,.dry-share td:last-child { padding-right:0; }
+
+.dry-conflict { display:grid; gap:8px; }
+.dry-conflict-heading { display:flex; align-items:center; gap:8px; }
+.dry-conflict-heading h2 { flex:1; margin:0; font-size:16px; line-height:24px; }
+.dry-harvest-badge { display:flex; align-items:center; justify-self:start; gap:8px; padding:4px 12px; border-radius:100px; background:#FFE9E6; color:#B83D35; font-size:13px; line-height:18px; font-weight:600; }
+.dry-conflict-divider { height:1px; background:rgba(0,0,0,.06); margin-block:4px; }
+.dry-availability { display:flex; align-items:center; padding:12px; border-radius:12px; background:rgba(255,255,255,.78); }
+.dry-room-identity { flex:.75; min-width:60px; display:flex; align-items:center; gap:4px; padding-right:8px; color:#000; }
+.dry-availability strong { font-size:14px; line-height:20px; font-weight:600; color:#1D1D1F; overflow-wrap:anywhere; }
+.dry-room-identity strong { font-weight:700; white-space:nowrap; overflow-wrap:normal; }
+.dry-occupants { flex:1; min-width:0; border-left:1px solid rgba(0,0,0,.06); padding-inline:8px; display:grid; gap:4px; }
+.dry-available-date { flex:1.35; min-width:0; border-left:1px solid rgba(0,0,0,.06); padding-left:8px; display:flex; align-items:center; gap:8px; color:#6E6E73; }
+.dry-available-date>div { flex:1; min-width:0; display:grid; gap:4px; }
+.dry-available-date strong.dry-available-value { color:#237A3B; font-size:16px; line-height:24px; }
+.dry-available-date strong.dry-unavailable-value { color:#B83D35; font-size:13px; line-height:18px; }

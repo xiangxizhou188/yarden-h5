@@ -199,8 +199,23 @@ async function laborPage(request: Request, env: Env, token: string, nursery: boo
   return new Response(html.replace(/<title>.*?<\/title>/, `<title>${safeText(preview.title)}</title>${metas}`), { headers: { 'Content-Type': 'text/html; charset=UTF-8', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer' } });
 }
 
+async function measurementPage(request: Request, env: Env, token: string) {
+  const { payload } = await backend<SharePreview>(env, `/measurement-shares/${encodeURIComponent(token)}/preview`);
+  const preview = payload?.success && payload.data ? payload.data : { title: 'Yarden 测量记录', description: '只读查看测量记录和房间历史' };
+  const asset = await env.ASSETS.fetch(new Request(new URL('/index.html', request.url)));
+  const html = await asset.text();
+  const image = new URL('/share-logo.png', request.url).toString();
+  const meta = `<meta property="og:type" content="website"><meta property="og:title" content="${safeText(preview.title)}"><meta property="og:description" content="${safeText(preview.description)}"><meta property="og:image" content="${safeText(image)}">`;
+  return new Response(html.replace(/<title>.*?<\/title>/, `<title>${safeText(preview.title)}</title>${meta}`), {headers: {'Content-Type': 'text/html; charset=UTF-8', 'Cache-Control': 'private, no-store', 'Referrer-Policy': 'no-referrer', 'X-Content-Type-Options': 'nosniff'}});
+}
+function measurementPhotos(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map(measurementPhotos);
+  if (!value || typeof value !== 'object') return value;
+  return Object.fromEntries(Object.entries(value).map(([name, child]) => [name, name === 'url' && typeof child === 'string' && child.startsWith('/measurement-shares/') ? '/api' + child : measurementPhotos(child)]));
+}
+
 export default {
-  async fetch(request, env): Promise<Response> {
+  async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
     const method = request.method.toUpperCase();
     try {
@@ -211,12 +226,54 @@ export default {
         const query = new URLSearchParams({ category: 'SPRAY', facilityName: url.searchParams.get('facilityName') || '' });
         return await proxyAuthenticated(request, env, `/care-formulas?${query}`);
       }
+      const dailyApi = url.pathname.match(/^\/api\/daily-report-shares\/([A-Za-z0-9_-]{43})$/);
+      if (url.pathname.startsWith('/api/daily-report-shares/')) {
+        if (method !== 'GET') return json({ success: false, message: '日报仅供查看' }, 405);
+        if (!dailyApi) return json({ success: false, message: '日报分享已失效' }, 404);
+        const result = await backend(env, `/daily-report-shares/${dailyApi[1]}`);
+        return json(result.payload || { success: false, message: '日报暂时无法加载' }, result.response.status);
+      }
+      const dailyPage = url.pathname.match(/^\/daily\/([A-Za-z0-9_-]{43})\/?$/);
+      if (dailyPage && method === 'GET') {
+        const asset = await env.ASSETS.fetch(new Request(new URL('/index.html', request.url)));
+        const html = await asset.text();
+        return new Response(html.replace(/<title>.*?<\/title>/, '<title>Yarden · 每日种植报告</title><meta property="og:title" content="Yarden · 每日种植报告"><meta name="robots" content="noindex">'), {
+          status: asset.status,
+          headers: { 'Content-Type': 'text/html; charset=UTF-8', 'Cache-Control': 'private, no-store', 'Referrer-Policy': 'no-referrer' },
+        });
+      }
+      const measurementApi = url.pathname.match(/^\/api\/measurement-shares\/([^/]+)(?:\/(rooms|history|trend|records\/[^/]+|records\/[^/]+\/media\/[^/]+\/content))?$/);
+      if (url.pathname.startsWith('/api/measurement-shares/')) {
+        if (method !== 'GET') return json({success: false, message: '分享页面仅供查看'}, 405);
+        if (!measurementApi) return json({success: false, message: '记录不存在'}, 404);
+        const token = encodeURIComponent(decodeURIComponent(measurementApi[1]));
+        const suffix = measurementApi[2] ? '/' + measurementApi[2].split('/').map(part => encodeURIComponent(decodeURIComponent(part))).join('/') : '';
+        const query = new URLSearchParams();
+        for (const name of ['measurementKind', 'roomId', 'page', 'batchId']) if (url.searchParams.has(name)) query.set(name, url.searchParams.get(name)!);
+        const path = `/measurement-shares/${token}${suffix}${query.size ? `?${query}` : ''}`;
+        if (suffix.endsWith('/content')) return await proxyPublicMedia(env, path);
+        const result = await backend(env, path);
+        return json(measurementPhotos(result.payload || {success: false, message: '测量记录服务暂时不可用'}), result.response.status);
+      }
+      const measurementPageMatch = url.pathname.match(/^\/m\/([^/]+)\/?$/);
+      if (measurementPageMatch && method === 'GET') return await measurementPage(request, env, decodeURIComponent(measurementPageMatch[1]));
       if (url.pathname === '/api/session' && method === 'GET') return await proxyAuthenticated(request, env, '/auth/me');
       if (url.pathname === '/api/labor-access' && method === 'GET') return await proxyAuthenticated(request, env, '/labor/arrangement-access');
       const arrangement = url.pathname.match(/^\/api\/labor-shares\/(nursery\/)?([^/]+)\/items\/([^/]+)\/arrangement$/);
       if (arrangement && method === 'POST') {
         const token = encodeURIComponent(decodeURIComponent(arrangement[2])), id = encodeURIComponent(decodeURIComponent(arrangement[3]));
         return await proxyAuthenticated(request, env, arrangement[1] ? `/nursery-move-in-plan/shares/${token}/labor/${id}/arrangement` : `/labor/plan-shares/${token}/items/${id}/arrangement`, 'POST');
+      }
+      const dryApi = url.pathname.match(/^\/api\/dry-room-shares\/([^/]+)$/);
+      if (dryApi && method !== 'GET') return json({ success: false, message: '分享页面仅供查看' }, 405);
+      if (dryApi && method === 'GET') {
+        const result = await backend(env, `/dry-room/schedule/shares/${encodeURIComponent(dryApi[1])}`);
+        return json(result.payload || { success: false, message: '排期服务暂时不可用' }, result.response.status);
+      }
+      if (/^\/dry-room\/[^/]+\/?$/.test(url.pathname) && method === 'GET') {
+        const asset = await env.ASSETS.fetch(new Request(new URL('/index.html', request.url)));
+        const html = (await asset.text()).replace(/<title>.*?<\/title>/, '<title>御花园 · 干房排期表</title><meta property="og:title" content="御花园 · 干房排期表"><meta property="og:description" content="查看最新干房占用与剪花排期">');
+        return new Response(html, { headers: { 'Content-Type': 'text/html; charset=UTF-8', 'Cache-Control': 'private, no-store', 'Referrer-Policy': 'no-referrer', 'X-Content-Type-Options': 'nosniff' } });
       }
       const laborApi = url.pathname.match(/^\/api\/labor-shares\/(nursery\/)?([^/]+)$/);
       if (laborApi && method === 'GET') {
@@ -225,6 +282,11 @@ export default {
       }
       const laborPageMatch = url.pathname.match(/^\/labor\/(nursery\/)?([^/]+)\/?$/);
       if (laborPageMatch && method === 'GET') return await laborPage(request, env, laborPageMatch[2], Boolean(laborPageMatch[1]));
+      const nurseryAllocation = url.pathname.match(/^\/api\/nursery-shares\/([^/]+)\/items\/([^/]+)\/allocation$/);
+      if (nurseryAllocation && method === 'GET') {
+        const result = await backend(env, `/nursery-move-in-plan/shares/${encodeURIComponent(nurseryAllocation[1])}/items/${encodeURIComponent(nurseryAllocation[2])}/allocation`);
+        return json(result.payload ?? { success: false, message: '分配计划暂时不可用' }, result.response.status, { 'Cache-Control': 'no-store' });
+      }
       const nurseryApi = url.pathname.match(/^\/api\/nursery-shares\/([^/]+)$/);
       const nurseryConfirm = url.pathname.match(/^\/api\/nursery-shares\/([^/]+)\/items\/([^/]+)\/confirm$/);
       if (nurseryConfirm && method === 'POST') return await proxyAuthenticated(request, env, `/nursery-move-in-plan/shares/${encodeURIComponent(nurseryConfirm[1])}/items/${encodeURIComponent(nurseryConfirm[2])}/confirm`, 'POST');

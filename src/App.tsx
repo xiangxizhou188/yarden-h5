@@ -1,3 +1,6 @@
+import { DailyReportPage } from './DailyReportPage';
+import { DryRoomSchedulePage } from './DryRoomSchedulePage';
+import { MeasurementSharePage } from './MeasurementSharePage';
 import { LaborPlanPage } from './LaborPlanPage';
 import { useCallback, useEffect, useState } from 'react';
 import { api, ApiError, setFacilityContext } from './api';
@@ -8,10 +11,16 @@ import { InspectionPage } from './InspectionPage';
 import { LoginPage } from './LoginPage';
 import { NurseryPlanPage } from './NurseryPlanPage';
 
-type Route = { kind: 'labor'; token: string; nursery: boolean } | { kind: 'share'; token: string } | { kind: 'issue'; id: string } | { kind: 'patrol'; token: string } | { kind: 'nursery'; token: string } | { kind: 'inspection'; id: string } | { kind: 'unknown' };
+type Route = { kind: 'daily'; token: string } | { kind: 'dry-room'; token: string } | { kind: 'measurement'; token: string } | { kind: 'labor'; token: string; nursery: boolean } | { kind: 'share'; token: string } | { kind: 'issue'; id: string } | { kind: 'patrol'; token: string } | { kind: 'nursery'; token: string } | { kind: 'inspection'; id: string } | { kind: 'unknown' };
 function currentRoute(): Route {
+  const daily = location.pathname.match(/^\/daily\/([A-Za-z0-9_-]{43})\/?$/);
+  if (daily) return { kind: 'daily', token: daily[1] };
+  const measurement = location.pathname.match(/^\/m\/([^/]+)\/?$/);
+  if (measurement) return { kind: 'measurement', token: decodeURIComponent(measurement[1]) };
   const labor = location.pathname.match(/^\/labor\/(nursery\/)?([^/]+)\/?$/);
   if (labor) return { kind: 'labor', token: decodeURIComponent(labor[2]), nursery: Boolean(labor[1]) };
+  const dryRoom = location.pathname.match(/^\/dry-room\/([^/]+)\/?$/);
+  if (dryRoom) return { kind: 'dry-room', token: decodeURIComponent(dryRoom[1]) };
   const nursery = location.pathname.match(/^\/nursery\/([^/]+)\/?$/);
   if (nursery) return { kind: 'nursery', token: decodeURIComponent(nursery[1]) };
   const patrol = location.pathname.match(/^\/p\/([^/]+)\/?$/);
@@ -34,7 +43,10 @@ export function App() {
     if (!requiresSession) return;
     api.session().then(setUser).catch(() => setUser(null)).finally(() => setCheckingSession(false));
   }, [requiresSession]);
+  if (route.kind === 'daily') return <DailyReportPage token={route.token} />;
+  if (route.kind === 'measurement') return <MeasurementSharePage token={route.token} />;
   if (route.kind === 'labor') return <LaborPlanPage token={route.token} nursery={route.nursery} />;
+  if (route.kind === 'dry-room') return <DryRoomSchedulePage token={route.token} />;
   if (route.kind === 'nursery') return <NurseryPlanPage token={route.token} />;
   if (route.kind === 'patrol') return <InspectionPage route={route} />;
   if (route.kind === 'share') return <IssuePage route={route} user={null} />;

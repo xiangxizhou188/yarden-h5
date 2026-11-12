@@ -1,3 +1,5 @@
+import type { NurseryAllocation } from '../../src/features/nursery-move-in-plan/allocation-image';
+import type { MeasurementTrend, MeasurementKind, MeasurementDetail, MeasurementRooms, MeasurementHistory } from './measurement-share';
 import type { LaborPlan, LaborPlanItem } from './types';
 import type { ApiResult, PestFormula, Issue, MediaAsset, MediaScope, NurseryMoveInPlan, User } from './types';
 
@@ -23,7 +25,18 @@ export async function request<T>(path: string, init?: RequestInit): Promise<T> {
   return payload.data;
 }
 
+const measurementQuery = (kind?: MeasurementKind, roomId?: string, page?: number) => {
+  const params = new URLSearchParams();
+  if (kind) params.set('measurementKind', kind);
+  if (roomId) params.set('roomId', roomId);
+  if (page !== undefined) params.set('page', String(page));
+  return params.size ? `?${params}` : '';
+};
 export const api = {
+  measurementTrend: (token: string, roomId: string, kind: MeasurementKind, batchId?: string) => request<MeasurementTrend>(`/api/measurement-shares/${encodeURIComponent(token)}/trend${measurementQuery(kind, roomId)}${batchId ? `&batchId=${encodeURIComponent(batchId)}` : ''}`),
+  measurementDetail: (token: string, id?: string, kind?: MeasurementKind) => request<MeasurementDetail>(`/api/measurement-shares/${encodeURIComponent(token)}${id ? `/records/${encodeURIComponent(id)}` : ''}${measurementQuery(kind)}`),
+  measurementRooms: (token: string, kind?: MeasurementKind) => request<MeasurementRooms>(`/api/measurement-shares/${encodeURIComponent(token)}/rooms${measurementQuery(kind)}`),
+  measurementHistory: (token: string, roomId: string, kind?: MeasurementKind, page = 0) => request<MeasurementHistory>(`/api/measurement-shares/${encodeURIComponent(token)}/history${measurementQuery(kind, roomId, page)}`),
   session: () => request<User>('/api/session'),
   login: (username: string, password: string, facilityName?:string) => request<User>('/api/auth/login', { method: 'POST', body: JSON.stringify({ username, password, facilityName }) }),
   logout: () => request<{ loggedOut: true }>('/api/auth/logout', { method: 'POST' }),
@@ -32,6 +45,7 @@ export const api = {
   laborAccess: () => request<{facilities:string[]}>('/api/labor-access'),
   arrangeLabor: (token:string,nursery:boolean,item:LaborPlanItem,action:'confirm'|'revoke',requestId:string) => request<LaborPlanItem>(`/api/labor-shares/${nursery?'nursery/':''}${encodeURIComponent(token)}/items/${encodeURIComponent(item.id)}/arrangement`,{method:'POST',headers:{'X-Facility-Name':item.facilityName},body:JSON.stringify({action,requestId,version:item.version,plannedDate:item.plannedDate})}),
   laborPlan: (token: string, nursery = false) => request<LaborPlan>(`/api/labor-shares/${nursery ? 'nursery/' : ''}${encodeURIComponent(token)}`, { cache: 'no-store' }),
+  nurseryAllocation: (token: string, id: string) => request<NurseryAllocation>(`/api/nursery-shares/${encodeURIComponent(token)}/items/${encodeURIComponent(id)}/allocation`, { cache: 'no-store' }),
   nurseryPlan: (token: string) => request<NurseryMoveInPlan>(`/api/nursery-shares/${encodeURIComponent(token)}`, { cache: 'no-store' }),
   confirmNurseryPlan: (token: string, id: string, input: { moveInDate: string; quantity: number }, facilityName: string) => request<{ id: string; confirmedAt: string }>(`/api/nursery-shares/${encodeURIComponent(token)}/items/${encodeURIComponent(id)}/confirm`, { method: 'POST', headers: { 'X-Facility-Name': facilityName }, body: JSON.stringify(input) }),
   acknowledge: (id: string) => request<Issue>(`/api/issues/${encodeURIComponent(id)}/acknowledge`, { method: 'POST', headers: { 'Idempotency-Key': crypto.randomUUID() } }),

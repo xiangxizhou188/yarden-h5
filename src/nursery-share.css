@@ -1,12 +1,12 @@
 /* Compact public plan header. Scoped selectors intentionally override the legacy
    shared-page rules without affecting inspection or patrol pages. */
 .nursery-due { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 0; }
-.nursery-due button { min-height: 28px; border: 0; border-radius: 18px; padding: 0 8px; background: var(--brand-primary); color: #fff; font-size: 12px; font-weight: 700; }
+.nursery-due button { min-height: 28px; border: 0; border-radius: 18px; padding: 0 8px; background: var(--brand-primary); color: #fff; font-size: 13px; font-weight: 700; }
 .nursery-due button:disabled { opacity: .48; cursor: not-allowed; }
 .nursery-row-overdue .nursery-due > span { color: #B83D35; font-weight: 700; }
 .nursery-error { color: #B83D35; font-size: 13px; }
 .nursery-room { min-width: 0; display: flex; flex-direction: column; gap: 4px; padding: 8px 0; }
-.nursery-facility { min-width: 0; font-size: 12px; line-height: 16px; overflow-wrap: anywhere; text-align: center; padding: 8px 0; }
+.nursery-facility { min-width: 0; font-size: 13px; line-height: 16px; overflow-wrap: anywhere; text-align: center; padding: 8px 0; }
 .nursery-page .nursery-table { margin-inline: -16px; border: 0; border-radius: 0; box-shadow: none; }
 .nursery-page .nursery-row { grid-template-columns: repeat(5, minmax(0, 1fr)); padding-inline: 12px; text-align: center; }
 .nursery-page .nursery-row.nursery-table-head > span { text-align: center; }
@@ -74,7 +74,7 @@ main.nursery-page {
 .nursery-page .nursery-brand small {
   display: block;
   margin-top: 2px;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 500;
   line-height: 14px;
   opacity: 0.58;
@@ -111,7 +111,7 @@ main.nursery-page {
 
 .nursery-page .nursery-summary span {
   margin: 0;
-  font-size: 12px;
+  font-size: 13px;
   opacity: 1;
 }
 
@@ -127,7 +127,7 @@ main.nursery-page {
 .nursery-page .nursery-summary small {
   margin-left: 4px;
   white-space: nowrap;
-  font-size: 12px;
+  font-size: 13px;
   opacity: 1;
 }
 
@@ -148,7 +148,7 @@ main.nursery-page {
 }
 
 .nursery-person { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 48px; max-width: 96px; min-height: 48px; padding: 4px; border: 0; background: transparent; color: #FFFFFF; }
-.nursery-person span { font-size: 12px; line-height: 16px; opacity: 0.72; overflow-wrap: anywhere; }
+.nursery-person span { font-size: 13px; line-height: 16px; opacity: 0.72; overflow-wrap: anywhere; }
 
 
 
@@ -160,7 +160,7 @@ main.nursery-page {
 .nursery-header-entries .nursery-person:disabled { opacity: 1; cursor: not-allowed; }
 .nursery-header-entries .nursery-person img { flex-shrink: 0; }
 
-.nursery-page .nursery-table-head button { display: inline-flex; align-items: center; justify-content: center; gap: 4px; padding: 8px 0; border: 0; background: transparent; color: #29262c; font-size: 12px; font-weight: 900; }
+.nursery-page .nursery-table-head button { display: inline-flex; align-items: center; justify-content: center; gap: 4px; padding: 8px 0; border: 0; background: transparent; color: #29262c; font-size: 13px; font-weight: 900; }
 .nursery-table-head button svg { flex-shrink: 0; }
 
 .nursery-header-entries a.nursery-person { text-decoration: none; }

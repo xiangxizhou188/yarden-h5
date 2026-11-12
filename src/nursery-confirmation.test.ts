@@ -12,7 +12,7 @@ describe('nursery schedule confirmation', () => {
   });
   it('shows due actions anonymously, gates submission behind login and confirmation, and guards racing reads', () => {
     expect(page).toContain('item.daysAway <= 0 ? <button');
-    expect(page).toContain('onClick={() => requestConfirmation(item)}');
+    expect(page).toContain('event.stopPropagation(); requestConfirmation(item);');
     expect(page).toContain('user && pendingConfirmation && !loggingIn ? <NurseryConfirmationDialog');
     expect(page).toContain('disabled={confirming !== null}');
     expect(page).toContain('if (!user || item.daysAway > 0 || confirmationLock.current) return');

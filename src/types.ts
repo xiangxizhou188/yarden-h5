@@ -79,5 +79,5 @@ export type NurseryMoveInPlan = {
   items: { id: string; roomId: string; roomName: string; facilityName?: string; facilityDisplayName?: string; moveInDate: string; daysAway: number; quantity: number }[];
 };
 
-export type LaborPlanItem = {arranged:boolean;arrangedAt:string|null;version:number;id:string;roomId:string;roomName:string;facilityName:string;facilityDisplayName:string;batchName:string;taskName:string;teamId?:string|null;teamName?:string|null;plannedDate:string;cultivationDay?:number|null;daysAway:number;quantity:number;totalMinutes:number;totalHours:number;people:number};
+export type LaborPlanItem = { kind?: 'trimming'; trimmingDays?: number;arranged:boolean;arrangedAt:string|null;version:number;id:string;roomId:string;roomName:string;facilityName:string;facilityDisplayName:string;batchName:string;taskName:string;teamId?:string|null;teamName?:string|null;plannedDate:string;cultivationDay?:number|null;daysAway:number;quantity:number;totalMinutes:number;totalHours:number;people:number};
 export type LaborPlan = {groupName:string;rangeDays:number;generatedAt:string;facilities:{facilityName:string;displayName:string}[];items:LaborPlanItem[]};
