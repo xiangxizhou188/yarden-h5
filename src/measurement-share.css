@@ -40,7 +40,15 @@
 .measurement-share-assessment { margin-top: 16px; }
 .measurement-share-card > .measurement-share-assessment:first-child { margin-top: 0; }
 .measurement-share .measurement-share-warning { color: #b83d35; }
-.measurement-share-alerts p { margin-bottom: 0; }
+.measurement-share-differences { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 16px; margin: 12px 0 0; padding-top: 8px; border-top: 1px solid #0000000f; font-size: 13px; line-height: 20px; }
+.measurement-share-differences dt { color: #6e6e73; }
+.measurement-share-differences dd { display: grid; margin: 0; }
+.measurement-share-differences dd[data-tone="normal"] { color: #216640; }
+.measurement-share-differences dd[data-tone="caution"] { color: #835900; }
+.measurement-share-differences dd[data-tone="warning"] { color: #a52c25; }
+.measurement-share-differences .measurement-share-delta { color: inherit; font-size: 16px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.measurement-share-differences dd > span { color: inherit; }
+.measurement-share-differences small { font-size: 13px; font-weight: 400; }
 .measurement-share-metrics > div:nth-child(4n + 2), .measurement-share-metrics > div:nth-child(4n + 3) { text-align: center; }
 .measurement-share-metrics > div:nth-child(4n + 4) { text-align: right; }
 .measurement-share-metrics > div:nth-child(4n + 2) dd, .measurement-share-metrics > div:nth-child(4n + 3) dd { justify-content: center; }

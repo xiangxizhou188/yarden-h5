@@ -53,27 +53,54 @@ function MetricList({values}: {values: Record<string, number>}) {
   return <dl className="measurement-share-metrics">{metrics.map(metric => <div key={metric.key}><dt>{metric.label}</dt><dd><span>{metric.value}</span>{metric.unit ? <small>{metric.unit}</small> : null}</dd></div>)}</dl>;
 }
 export function MeasurementContent({record}: {record: SharedMeasurement}) {
+  const assessments = record.runoffAssessment?.rows.filter(row => row.ec || row.ph) ?? [];
+  const chemistryGroups = record.chemistryGroups ?? [];
+  const groupNumbers = [...new Set([...chemistryGroups.map((_, index) => index + 1), ...assessments.map(row => row.group)])].sort((a, b) => a - b);
   return <div className="measurement-share-list">
     <section className="measurement-share-card"><h2>{formatDateTime(record.recordedAt)}</h2><p>{record.actorName}{record.batchName ? ` · 批次 ${record.batchName}` : ''}</p><MetricList values={record.values} />{record.lightChannels?.filter(channel => channel.state === 'off').map(channel => <p key={channel.line}>灯光通道 {channel.line}：Off</p>)}</section>
-    {hasAssessment(record) ? <section className="measurement-share-card"><MeasurementAssessment record={record} /></section> : null}
-    {[{title: '原液与 Runoff', groups: record.chemistryGroups}, {title: '基质 pH', groups: record.substratePhGroups}, {title: 'VPD 数据', groups: record.vpdGroups}].filter(item => item.groups?.length).map(item => <section className="measurement-share-card" key={item.title}><h2>{item.title}</h2>{item.groups?.map((group, index) => <div className="measurement-share-group" key={index}><h3>第 {index + 1} 组</h3><MetricList values={group} /></div>)}</section>)}
+    {hasVpdAlert(record) ? <section className="measurement-share-card"><MeasurementAssessment record={record} showRunoff={false} /></section> : null}
+    {groupNumbers.length ? <section className="measurement-share-card"><h2>原液与 Runoff</h2>{groupNumbers.map(group => {
+      const values = chemistryGroups[group - 1];
+      const assessment = assessments.find(row => row.group === group);
+      return <div className="measurement-share-group" key={group}>
+        <h3>第 {group} 组</h3>
+        {values ? <MetricList values={values} /> : null}
+        {assessment ? <RunoffDifferences assessment={assessment} /> : null}
+      </div>;
+    })}</section> : null}
+    {[{title: '基质 pH', groups: record.substratePhGroups}, {title: 'VPD 数据', groups: record.vpdGroups}].filter(item => item.groups?.length).map(item => <section className="measurement-share-card" key={item.title}><h2>{item.title}</h2>{item.groups?.map((group, index) => <div className="measurement-share-group" key={index}><h3>第 {index + 1} 组</h3><MetricList values={group} /></div>)}</section>)}
     {record.note ? <section className="measurement-share-card"><h2>现场备注</h2><p className="measurement-share-note">{record.note}</p></section> : null}
     {record.environmentSections ? Object.entries(record.environmentSections).filter(([, section]) => section?.note).map(([name, section]) => <section className="measurement-share-card" key={name}><h2>{name === 'vpd' ? 'VPD 数据' : 'CO₂ 和光照'} · 现场备注</h2><p className="measurement-share-note">{section?.note}</p></section>) : null}
     {record.photos?.length ? <section className="measurement-share-card"><h2>现场照片</h2><div className="measurement-share-photos">{record.photos.map((photo, index) => <a key={photo.id} href={photo.url} target="_blank" rel="noreferrer"><img src={photo.url} alt={`现场照片 ${index + 1}`} loading="lazy" /></a>)}</div></section> : null}
   </div>;
 }
 
-function hasAssessment(record: SharedMeasurement) {
-  return record.runoffAssessment?.rows.some(row => row.ec || row.ph) || record.status === 'HIGH' || record.status === 'LOW';
+function hasVpdAlert(record: SharedMeasurement) {
+  return record.status === 'HIGH' || record.status === 'LOW';
 }
-function MeasurementAssessment({record}: {record: SharedMeasurement}) {
-  if (!hasAssessment(record)) return null;
-  const rows = record.runoffAssessment?.rows.filter(row => row.ec || row.ph) || [];
+
+type RunoffAssessmentRow = NonNullable<SharedMeasurement['runoffAssessment']>['rows'][number];
+
+function RunoffDifferences({assessment}: {assessment: RunoffAssessmentRow}) {
+  return <dl className="measurement-share-differences">{([['ec', 'ΔEC', 'mS/cm'], ['ph', 'ΔpH', '']] as const).map(([key, label, unit]) => {
+    const metric = assessment[key];
+    if (!metric) return null;
+    const tone = metric.level >= 2 ? 'warning' : metric.level === 1 ? 'caution' : 'normal';
+    return <div key={key}>
+      <dt>{label}</dt>
+      <dd data-tone={tone}>
+        <span className="measurement-share-delta">{metric.delta > 0 ? '+' : ''}{metric.delta.toFixed(2)}{unit ? <small> {unit}</small> : null}</span>
+        <span>{metric.label}</span>
+      </dd>
+    </div>;
+  })}</dl>;
+}
+
+function MeasurementAssessment({record, showRunoff = true}: {record: SharedMeasurement; showRunoff?: boolean}) {
+  const rows = showRunoff ? record.runoffAssessment?.rows.filter(row => row.ec || row.ph) ?? [] : [];
+  if (!hasVpdAlert(record) && !rows.length) return null;
   return <div className="measurement-share-assessment">
-    {record.status === 'HIGH' || record.status === 'LOW' ? <p className="measurement-share-warning">VPD {record.status === 'HIGH' ? '高于' : '低于'}目标范围{record.target ? ` ${record.target.minVpd}–${record.target.maxVpd} kPa` : ''}。此处保留本次测量时的判断。</p> : null}
-    {rows.length ? <><h3>Runoff 与原液差值</h3><dl className="measurement-share-metrics">{rows.flatMap(row => [(['ec', 'ΔEC', 'mS/cm'] as const), (['ph', 'ΔpH', ''] as const)].map(([key, label, unit]) => {
-      const metric = row[key];
-      return metric ? <div key={`${row.group}-${key}`}><dt>第 {row.group} 组 · {label}</dt><dd><span>{metric.delta > 0 ? '+' : ''}{metric.delta.toFixed(2)}</span>{unit ? <small>{unit}</small> : null}</dd></div> : null;
-    }))}</dl><div className="measurement-share-alerts" aria-label="差值警报提示">{rows.map(row => <p key={row.group}>第 {row.group} 组{([['ec', 'ΔEC'], ['ph', 'ΔpH']] as const).map(([key, label]) => row[key] ? <span key={key} className={row[key].level >= 2 ? 'measurement-share-warning' : undefined}> · {label}：{row[key].label}</span> : null)}</p>)}</div></> : null}
+    {hasVpdAlert(record) ? <p className="measurement-share-warning">VPD {record.status === 'HIGH' ? '高于' : '低于'}目标范围{record.target ? ` ${record.target.minVpd}–${record.target.maxVpd} kPa` : ''}。此处保留本次测量时的判断。</p> : null}
+    {rows.length ? <><h3>Runoff 与原液差值</h3>{rows.map(row => <div key={row.group} className="measurement-share-group"><h3>第 {row.group} 组</h3><RunoffDifferences assessment={row} /></div>)}</> : null}
   </div>;
 }

@@ -12,10 +12,16 @@ describe('shared measurement display',()=>{
   expect(output).toContain('Medium pH');expect(output).toContain('<span>0</span>');expect(output).toContain('mS/cm');
  });
  it('shows signed deltas and each group warning without inventing missing results',()=>{
-  const output=html({...record,runoffAssessment:{warning:true,rows:[{group:1,ec:{source:2,runoff:3.8,delta:1.8,level:3,label:'严重积盐／吸水受阻风险'},ph:{source:6.5,runoff:5.9,delta:-0.6,level:2,label:'发出警告'}},{group:2,ec:null,ph:{source:6.2,runoff:6.2,delta:0,level:0,label:'正常'}}]}});
-  for(const text of ['Runoff 与原液差值','+1.80','-0.60','0.00','严重积盐／吸水受阻风险','发出警告','正常','第 2 组'])expect(output).toContain(text);
-  expect(output).toContain('measurement-share-warning');expect(output).not.toMatch(/<form|<input|<button/);
-  expect(html(record)).not.toContain('Runoff 与原液差值');
+  const output=html({...record,chemistryGroups:[{nutrientEc:2,substrateEc:3.8},{nutrientPh:6.2,substratePh:6.2},{nutrientEc:2,substrateEc:2.7}],runoffAssessment:{warning:true,rows:[{group:1,ec:{source:2,runoff:3.8,delta:1.8,level:3,label:'严重积盐／吸水受阻风险'},ph:{source:6.5,runoff:5.9,delta:-0.6,level:2,label:'发出警告'}},{group:2,ec:null,ph:{source:6.2,runoff:6.2,delta:0,level:0,label:'正常'}},{group:3,ec:{source:2,runoff:2.7,delta:0.7,level:1,label:'注意盐分开始累积'},ph:null}]}});
+  for(const text of ['原液与 Runoff','+1.80','-0.60','0.00','+0.70','严重积盐／吸水受阻风险','发出警告','正常','第 2 组'])expect(output).toContain(text);
+  expect(output).not.toContain('Runoff 与原液差值');
+  const [, first, second, third] = output.split('<div class="measurement-share-group">');
+  expect(first).toMatch(/第 1 组.*原液 EC.*data-tone="warning".*\+1\.80.*-0\.60/);
+  expect(second).toMatch(/第 2 组.*原液 pH.*data-tone="normal".*0\.00/);
+  expect(second).not.toContain('ΔEC');
+  expect(third).toMatch(/第 3 组.*data-tone="caution".*\+0\.70/);
+  expect(output).not.toMatch(/<form|<input|<button/);
+  expect(html(record)).not.toContain('measurement-share-differences');
  });
  it('shares recorded VPD alerts and target range without recalculating thresholds',()=>{
   const output=html({...record,status:'HIGH',target:{minVpd:0.8,maxVpd:1.2,idealVpd:1}});
