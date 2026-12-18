@@ -16,3 +16,18 @@
 .status{flex-shrink:0}
 
 .card select { width:100%; min-height:44px; font-size:14px; padding:10px; border:1px solid #e6e0ee; border-radius:12px; background:#fff; color:#302737; }
+
+.region-skeleton {
+  height: 44px;
+  border-radius: 12px;
+  background: linear-gradient(110deg, transparent 35%, #ffffff80 50%, transparent 65%) #e7e7e9;
+  background-size: 250% 100%;
+  animation: region-shimmer 1.25s linear infinite;
+}
+@keyframes region-shimmer {
+  from { background-position: 100% 0; }
+  to { background-position: 0 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .region-skeleton { animation: none; }
+}

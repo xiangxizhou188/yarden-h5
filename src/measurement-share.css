@@ -63,3 +63,9 @@
 .measurement-share-chart svg { display: block; max-width: 100%; }
 .measurement-share-chart svg text { font-size: 13px; fill: #6e6e73; }
 .measurement-share-chart svg [role="button"] { cursor: pointer; }
+
+.measurement-share-substrate { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: 14px; }
+.measurement-share-substrate th, .measurement-share-substrate td { padding: 10px 4px; text-align: left; overflow-wrap: anywhere; }
+.measurement-share-substrate thead th { font-size: 13px; font-weight: 500; color: #6e6e73; }
+.measurement-share-substrate th:first-child { width: 62px; }
+.measurement-share-substrate small { display: block; font-size: 13px; font-weight: 400; color: #6e6e73; }

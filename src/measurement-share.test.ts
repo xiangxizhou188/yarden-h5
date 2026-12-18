@@ -30,3 +30,9 @@ describe('shared measurement display',()=>{
   expect(html({...record,status:'NORMAL'})).not.toContain('本次测量时的判断');
  });
 });
+
+it('shows sparse substrate EC and pH in aligned rows without filling missing readings',()=>{
+ const output=html({...record,values:{substrateDryEc:0,substrateWetPh:6.2},substratePhGroups:[{substrateDryEc:0,substrateWetPh:6.2}]});
+ expect(output).toContain('基质 EC / pH');expect(output).toContain('Dry EC');expect(output).toContain('<td>0</td>');expect(output).toContain('<td>6.2</td>');
+ expect((output.match(/<td>—<\/td>/g)||[]).length).toBe(4);expect(output).toContain('mS/cm');
+});

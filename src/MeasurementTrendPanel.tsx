@@ -19,7 +19,7 @@ export function MeasurementTrendPanel({token, roomId, kind}: {token: string; roo
   const loading = result.key !== key;
   const data = !loading ? result.data : undefined;
   const batch = data?.batches.find(item => item.id === data.batchId);
-  const metrics = kind === 'watering' ? wateringTrendMetrics : Object.entries(measurementLabels).filter(([name]) => !['nutrientEc','nutrientPh','substrateEc','substratePh','substrateDryPh','substrateWetPh','substrateMediumPh'].includes(name)).map(([name, [label, unit]]) => ({key:name, label, unit}));
+  const metrics = kind === 'watering' ? wateringTrendMetrics : Object.entries(measurementLabels).filter(([name]) => !['nutrientEc','nutrientPh','substrateEc','substratePh','substrateDryPh','substrateWetPh','substrateMediumPh','substrateDryEc','substrateWetEc','substrateMediumEc'].includes(name)).map(([name, [label, unit]]) => ({key:name, label, unit}));
   const selected = metrics.find(item => item.key === metric)!;
   const points: Point[] = kind === 'watering' ? batch ? buildWateringTrend(data?.items || [], batch, metric as WateringTrendMetric).map(point => ({x:point.day, value:point.value, label:`D${point.day}`, recordedAt:point.recordedAt})) : []
     : dailyEnvironmentPoints(data?.items || [], metric).map(point => ({x:Date.parse(point.recordedAt), value:point.values[metric], label:point.dateKey.slice(5).replace('-', '/'), recordedAt:point.recordedAt}));
@@ -27,7 +27,7 @@ export function MeasurementTrendPanel({token, roomId, kind}: {token: string; roo
     <div className="measurement-share-trend-filters"><label>指标<select value={metric} onChange={event => setMetric(event.target.value)}>{metrics.map(item => <option value={item.key} key={item.key}>{item.label}</option>)}</select></label>
       {data?.batches.length ? <label>批次<select value={data.batchId || ''} onChange={event => setBatchId(event.target.value)}>{data.batches.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label> : null}</div>
     <h2>{selected.label}{selected.unit ? ` · ${selected.unit}` : ''}</h2>
-    {loading ? <p role="status">正在读取趋势…</p> : result.error ? <div role="alert"><p>{result.error}</p><button onClick={() => setRetry(value => value + 1)}>重新加载</button></div>
+    {loading ? <div className="region-skeleton" role="progressbar" aria-label="正在读取趋势" /> : result.error ? <div role="alert"><p>{result.error}</p><button onClick={() => setRetry(value => value + 1)}>重新加载</button></div>
       : kind === 'watering' && !batch ? <p>该房间暂无批次，无法计算 D 天数。</p>
       : !points.length ? <p>当前批次暂无该指标的测量记录。</p> : <TrendChart key={`${metric}:${data?.batchId}`} points={points} watering={kind === 'watering'} unit={selected.unit} />}
     {data?.truncated ? <p className="measurement-share-warning">记录超过读取上限，当前仅显示最新 1000 条记录的趋势。</p> : null}
@@ -59,6 +59,6 @@ function TrendChart({points, watering, unit}: {points: Point[]; watering: boolea
       <path d={points.map((point,index) => `${index ? 'L' : 'M'}${geometry.x(point.x)},${geometry.y(point.value)}`).join(' ')} fill="none" stroke="var(--brand-primary)" strokeWidth={2}/>
       {points.map((point,index) => <g key={`${point.recordedAt}:${point.x}`}><circle cx={geometry.x(point.x)} cy={geometry.y(point.value)} r={index === (selected ?? points.length - 1) ? 5 : 3} fill="var(--brand-primary)"/><circle role="button" tabIndex={0} aria-label={`${point.label} ${Number(point.value.toFixed(2))} ${unit}`} cx={geometry.x(point.x)} cy={geometry.y(point.value)} r={16} fill="transparent" onKeyDown={event => {if (event.key === 'Enter' || event.key === ' ') {event.preventDefault();setSelected(index);}}}/></g>)}
       {ticks.map(tick => <text key={tick.x} x={geometry.x(tick.x)} y={252} textAnchor={tick.x === ticks[0].x ? 'start' : tick.x === ticks[ticks.length - 1].x ? 'end' : 'middle'}>{tick.label}</text>)}
-    </svg> : <p role="status">正在绘制趋势…</p>}
+    </svg> : <div className="region-skeleton" role="progressbar" aria-label="正在绘制趋势" />}
   </div>;
 }

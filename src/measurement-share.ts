@@ -16,6 +16,9 @@ export type MeasurementRooms = {title: string; measurementKind: MeasurementKind;
 export type MeasurementHistory = {room: {id: string; name: string}; measurementKind: MeasurementKind; items: SharedMeasurement[]; hasMore: boolean; page: number};
 export const measurementLabels: Record<string, [string, string]> = {
   nutrientEc: ['原液 EC', 'mS/cm'], nutrientPh: ['原液 pH', ''], substrateEc: ['Runoff EC', 'mS/cm'], substratePh: ['Runoff pH', ''],
+  substrateDryEc: ['Dry EC', 'mS/cm'],
+  substrateWetEc: ['Wet EC', 'mS/cm'],
+  substrateMediumEc: ['Medium EC', 'mS/cm'],
   substrateDryPh: ['Dry pH', ''], substrateWetPh: ['Wet pH', ''], substrateMediumPh: ['Medium pH', ''],
   airTemp: ['空气温度', '°C'], airHumidity: ['空气湿度', '%'], leafTemp: ['叶温', '°C'], co2Ppm: ['CO₂', 'ppm'], vpd: ['VPD', 'kPa'],
   lightIntensity: ['PPFD', 'µmol/m²/s'], lightIntensityUpper: ['上层 PPFD', 'µmol/m²/s'], lightIntensityMiddle: ['中层 PPFD', 'µmol/m²/s'], lightIntensityLower: ['下层 PPFD', 'µmol/m²/s'],
